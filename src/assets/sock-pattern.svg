@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" fill="none" stroke="#D3C4AD" stroke-width="2" stroke-linejoin="round">
+  <!-- crew -->
+  <g transform="translate(30 20) rotate(-12 21 60) scale(0.6)">
+    <path d="M13 0 H33 Q36 0 36 3 V80 Q36 86 42 88 L70 96 Q82 100 81 110 Q80 120 68 120 L26 120 Q10 120 10 103 V3 Q10 0 13 0 Z"/>
+    <path d="M10 14 H36 M10 26 H36"/>
+  </g>
+  <!-- low -->
+  <g transform="translate(130 130) rotate(-12 21 30) scale(0.6)">
+    <path d="M13 62 H33 Q36 62 36 65 V80 Q36 86 42 88 L70 96 Q82 100 81 110 Q80 120 68 120 L26 120 Q10 120 10 103 V65 Q10 62 13 62 Z"/>
+  </g>
+</svg>

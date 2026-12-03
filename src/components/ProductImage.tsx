@@ -1,38 +1,43 @@
 import { useState } from 'react'
+import type { ColorId, Product } from '../data/products'
+import SockArt from './SockArt'
 
 interface Props {
-  slug: string
-  name: string
+  product: Product
+  color: ColorId
 }
 
-/** Foto dari /public/products/{slug}.jpg, fallback ke placeholder beige kalau file belum ada. */
-export default function ProductImage({ slug, name }: Props) {
+/**
+ * Foto dari /public/products/{slug}.jpg. Kalau file belum ada, tampil placeholder beige
+ * berisi siluet yang ikut berganti warna sesuai pilihan.
+ */
+export default function ProductImage({ product, color }: Props) {
   const [failed, setFailed] = useState(false)
 
   return (
     <div className="relative aspect-square overflow-hidden rounded-xl bg-beige-2">
       {failed ? (
-        <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center">
-          <svg viewBox="0 0 84 120" className="h-12 w-9 opacity-40" aria-hidden="true">
-            <path
-              d="M13 0 H33 Q36 0 36 3 V80 Q36 86 42 88 L70 96 Q82 100 81 110 Q80 120 68 120 L26 120 Q10 120 10 103 V3 Q10 0 13 0 Z"
-              fill="none"
-              stroke="#0F1E3D"
-              strokeWidth="5"
-            />
-          </svg>
-          <span className="label text-muted">{name}</span>
+        <div className="flex h-full flex-col items-center justify-end pb-[9%]">
+          <SockArt
+            key={color}
+            cut={product.cut}
+            color={color}
+            className="w-[44%] origin-bottom animate-fade-up drop-shadow-[0_5px_5px_rgba(15,30,61,0.18)] transition-transform duration-500 group-hover:-rotate-6"
+          />
+          <span className="mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-muted/80">
+            {product.name}
+          </span>
         </div>
       ) : (
         <img
-          src={`/products/${slug}.jpg`}
-          alt={`Kaos kaki Kelvo ${name}`}
+          src={`/products/${product.slug}.jpg`}
+          alt={`Kaos kaki Kelvo ${product.name}`}
           loading="lazy"
           decoding="async"
           width={800}
           height={800}
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
       )}
     </div>

@@ -3,18 +3,21 @@ import ProductCard from './ProductCard'
 
 export default function ProductGrid() {
   return (
-    <section id="produk" className="scroll-mt-16 border-t border-line">
+    <section id="produk" className="scroll-mt-16">
       <div className="mx-auto max-w-6xl px-3 py-14 sm:px-5 sm:py-20">
-        <div className="px-2 sm:px-0">
-          <p className="label text-muted">Produk</p>
-          <h2 className="mt-2 text-3xl leading-tight font-extrabold tracking-[-0.02em] sm:text-4xl">
-            Pilih model, warna, dan paket.
+        <div data-reveal className="flex flex-col gap-3 px-2 sm:flex-row sm:items-end sm:justify-between sm:px-0">
+          <h2 className="text-3xl leading-tight font-extrabold tracking-[-0.02em] sm:text-5xl">
+            Empat model,
+            <br />
+            buat dipakai tiap hari.
           </h2>
-          <span className="accent-bar mt-4" />
+          <p className="max-w-xs text-muted">
+            Pilih warna dan paketnya, lalu tekan Order. Pesannya langsung terisi di WhatsApp.
+          </p>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {products.map((p) => (
-            <ProductCard key={p.slug} product={p} />
+        <div className="mt-8 grid grid-cols-2 gap-2.5 sm:mt-10 sm:gap-5 lg:grid-cols-4">
+          {products.map((p, i) => (
+            <ProductCard key={p.slug} product={p} index={i} />
           ))}
         </div>
       </div>

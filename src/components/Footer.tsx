@@ -4,13 +4,13 @@ import Logo from './Logo'
 export default function Footer() {
   const year = new Date().getFullYear()
   return (
-    <footer className="bg-navy text-cream">
+    <footer id="kontak" className="bg-navy text-cream">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-12 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <Logo size={36} variant="dark" />
-          <p className="label mt-2 text-muted-light">everyday socks</p>
+        <div data-reveal>
+          <Logo size={56} variant="dark" />
+          <p className="label mt-3 text-muted-light">everyday socks</p>
         </div>
-        <nav aria-label="Toko & sosial" className="flex gap-3">
+        <nav data-reveal aria-label="Toko & sosial" className="flex flex-wrap gap-3">
           <a
             href={SHOPEE_URL}
             target="_blank"

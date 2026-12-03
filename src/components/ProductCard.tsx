@@ -1,40 +1,54 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { COLORS, type ColorId, type Product } from '../data/products'
 import { formatRupiah } from '../lib/format'
-import { paket3Savings } from '../lib/pricing'
+import { paket3Savings, perPair } from '../lib/pricing'
 import { orderMessage, waLink, type Pack } from '../lib/whatsapp'
 import ProductImage from './ProductImage'
+import WhatsAppIcon from './WhatsAppIcon'
 
-export default function ProductCard({ product }: { product: Product }) {
-  const [color, setColor] = useState<ColorId>(product.colors[0] ?? 'hitam')
+export default function ProductCard({ product, index }: { product: Product; index: number }) {
+  const [color, setColor] = useState<ColorId>(product.featuredColor)
   const [pack, setPack] = useState<Pack>('satuan')
   const savings = paket3Savings(product)
-
-  const packOptions: { id: Pack; label: string; price: number }[] = [
-    { id: 'satuan', label: 'Satuan', price: product.prices.satuan },
-    { id: 'paket3', label: 'Paket 3', price: product.prices.paket3 },
-  ]
+  const isPaket = pack === 'paket3'
+  const price = isPaket ? product.prices.paket3 : product.prices.satuan
 
   return (
-    <article className="flex flex-col rounded-2xl bg-cream p-2.5 sm:p-3">
-      <ProductImage slug={product.slug} name={product.name} />
+    <article
+      data-reveal
+      style={{ '--d': `${index * 90}ms` } as CSSProperties}
+      className="group flex flex-col rounded-2xl bg-cream p-2 transition-transform duration-300 sm:p-3 md:hover:-translate-y-1.5"
+    >
+      <div className="relative">
+        <ProductImage product={product} color={color} />
+        <span className="absolute top-2 left-2 rounded-full bg-navy px-2 py-0.5 font-mono text-[10px] font-bold text-yellow sm:text-xs">
+          {product.colors.length} warna
+        </span>
+        {isPaket && savings > 0 && (
+          <span
+            className="absolute top-2 right-2 animate-pop rounded-full bg-yellow px-2 py-0.5 font-mono text-[10px] font-bold text-navy tabular-nums sm:text-xs"
+            style={{ '--r': '3deg' } as CSSProperties}
+          >
+            Hemat {formatRupiah(savings)}
+          </span>
+        )}
+      </div>
 
-      <div className="flex flex-1 flex-col px-1 pt-3">
-        <h3 className="text-lg leading-tight font-extrabold tracking-[-0.02em] sm:text-xl">
-          {product.name}
-        </h3>
+      <div className="flex flex-1 flex-col px-1 pt-3 sm:px-1.5">
+        <h3 className="text-lg leading-tight font-extrabold tracking-[-0.02em] sm:text-xl">{product.name}</h3>
         <p className="mt-1 text-sm leading-snug text-muted">{product.description}</p>
 
-        <dl className="mt-3 space-y-0.5 font-mono text-sm tabular-nums">
-          <div className="flex items-baseline justify-between gap-2">
-            <dt className="text-muted">Satuan</dt>
-            <dd className="font-bold">{formatRupiah(product.prices.satuan)}</dd>
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <dt className="text-muted">Paket 3</dt>
-            <dd className="font-bold">{formatRupiah(product.prices.paket3)}</dd>
-          </div>
-        </dl>
+        <div className="mt-3 min-h-[3.25rem]" aria-live="polite">
+          <p key={pack} className="flex animate-fade-up flex-wrap items-baseline gap-x-1.5">
+            <span className="font-mono text-xl font-bold tabular-nums sm:text-2xl">{formatRupiah(price)}</span>
+            <span className="text-xs text-muted sm:text-sm">/ {isPaket ? '3 pasang' : 'pasang'}</span>
+          </p>
+          <p className="mt-0.5 font-mono text-[11px] text-muted tabular-nums sm:text-xs">
+            {isPaket
+              ? `≈ ${formatRupiah(perPair(product).paket3)} per pasang`
+              : `Paket 3: ${formatRupiah(product.prices.paket3)}`}
+          </p>
+        </div>
 
         <fieldset className="mt-3">
           <legend className="label text-muted">
@@ -54,7 +68,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 <span className="sr-only">{COLORS[c].label}</span>
                 <span
                   aria-hidden="true"
-                  className="block h-7 w-7 rounded-full border border-line ring-offset-2 ring-offset-cream peer-checked:ring-2 peer-checked:ring-navy peer-focus-visible:ring-2 peer-focus-visible:ring-navy"
+                  className="block h-7 w-7 rounded-full border border-line ring-offset-2 ring-offset-cream transition-transform duration-200 hover:scale-110 peer-checked:scale-110 peer-checked:ring-2 peer-checked:ring-navy peer-focus-visible:ring-2 peer-focus-visible:ring-navy"
                   style={{ backgroundColor: COLORS[c].hex }}
                 />
               </label>
@@ -64,40 +78,38 @@ export default function ProductCard({ product }: { product: Product }) {
 
         <fieldset className="mt-3">
           <legend className="sr-only">Pilih satuan atau paket 3</legend>
-          <div className="grid grid-cols-2 gap-1 rounded-full bg-beige p-1">
-            {packOptions.map((opt) => (
-              <label key={opt.id} className="cursor-pointer">
+          <div className="relative grid grid-cols-2 rounded-full bg-beige p-1">
+            <span
+              aria-hidden="true"
+              className="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-navy transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+              style={{ transform: isPaket ? 'translateX(100%)' : 'none' }}
+            />
+            {(['satuan', 'paket3'] as const).map((id) => (
+              <label key={id} className="relative cursor-pointer">
                 <input
                   type="radio"
                   name={`${product.slug}-paket`}
-                  value={opt.id}
-                  checked={pack === opt.id}
-                  onChange={() => setPack(opt.id)}
+                  value={id}
+                  checked={pack === id}
+                  onChange={() => setPack(id)}
                   className="peer sr-only"
                 />
-                <span className="block rounded-full px-1 py-1.5 text-center text-sm font-bold text-navy peer-checked:bg-navy peer-checked:text-cream peer-focus-visible:outline-3 peer-focus-visible:outline-navy">
-                  {opt.label}
+                <span className="block rounded-full py-1.5 text-center text-sm font-bold text-navy transition-colors duration-300 peer-checked:text-cream peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy">
+                  {id === 'satuan' ? 'Satuan' : 'Paket 3'}
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
 
-        <p className="mt-2 min-h-6 text-center">
-          {pack === 'paket3' && savings > 0 && (
-            <span className="inline-block rounded-full bg-yellow px-2.5 py-0.5 font-mono text-xs font-bold text-navy tabular-nums">
-              Hemat {formatRupiah(savings)}
-            </span>
-          )}
-        </p>
-
         <a
           href={waLink(orderMessage(product, pack, color))}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn mt-auto w-full bg-navy px-4 text-cream hover:bg-[#1a2d55]"
-          aria-label={`Order ${product.name} ${pack === 'paket3' ? 'paket 3' : 'satuan'} warna ${COLORS[color].label} via WhatsApp`}
+          className="btn group/btn mt-4 w-full bg-navy px-3 text-cream hover:bg-[#1a2d55] sm:mt-5"
+          aria-label={`Order ${product.name} ${isPaket ? 'paket 3' : 'satuan'} warna ${COLORS[color].label} via WhatsApp`}
         >
+          <WhatsAppIcon className="h-4 w-4 transition-transform group-hover/btn:-rotate-12" />
           Order
         </a>
       </div>
